@@ -77,6 +77,7 @@ func initSqlite(path string) error {
 	}
 
 	FillDefaultConf()
+	ApplyEnvConfOverrides()
 	RefreshC()
 
 	return nil
@@ -120,6 +121,7 @@ func initMySQL(dsn string) error {
 	}
 
 	FillDefaultConf()
+	ApplyEnvConfOverrides()
 	RefreshC()
 
 	return nil
@@ -160,6 +162,7 @@ func initPostgres(dsn string) error {
 	}
 
 	FillDefaultConf()
+	ApplyEnvConfOverrides()
 	RefreshC()
 
 	return nil

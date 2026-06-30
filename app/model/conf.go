@@ -16,6 +16,9 @@ import (
 )
 
 var confCache sync.Map
+
+const envRpcEndpointBsc = "BEPUSDT_RPC_ENDPOINT_BSC"
+
 var defaultConf = map[ConfKey]string{
 	ApiAppUri:               "",
 	RateSyncInterval:        "3600",
@@ -132,6 +135,27 @@ func RefreshC() {
 
 	for _, row := range rows {
 		confCache.Store(row.K, row.V)
+	}
+}
+
+func ApplyEnvConfOverrides() {
+	setConfFromEnv(RpcEndpointBsc, envRpcEndpointBsc)
+}
+
+func setConfFromEnv(k ConfKey, envName string) {
+	value := strings.TrimSpace(os.Getenv(envName))
+	if value == "" {
+		return
+	}
+
+	if err = Db.Transaction(func(db *gorm.DB) error {
+		if err2 := db.Where("k = ?", k).Delete(&Conf{}).Error; err2 != nil {
+			return err2
+		}
+
+		return db.Create(&Conf{K: k, V: value}).Error
+	}); err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, fmt.Sprintf("从环境变量 %s 更新配置项 %s 错误：%s", envName, k, err.Error()))
 	}
 }
 
